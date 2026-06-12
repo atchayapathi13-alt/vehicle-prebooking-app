@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — VehicleHub</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/pages/index.html" class="nav-brand">Vehicle<span>Hub</span></a>
+    <div class="nav-links">
+      <a href="/pages/vehicles.html">Browse Vehicles</a>
+      <span id="navUserName" style="color:var(--text-muted);padding:0.5rem 1rem;"></span>
+      <a href="#" class="nav-btn btn" onclick="logout();return false;">Logout</a>
+    </div>
+  </nav>
+
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <nav class="sidebar-nav">
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Main</div>
+          <a href="/pages/dashboard.html" class="sidebar-link active">🏠 Dashboard</a>
+          <a href="/pages/vehicles.html" class="sidebar-link">🚗 Browse Vehicles</a>
+          <a href="/pages/history.html" class="sidebar-link">📋 My Bookings</a>
+          <a href="/pages/feedback.html" class="sidebar-link">⭐ Give Feedback</a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Account</div>
+          <a href="#profile" class="sidebar-link" onclick="showSection('profile')">👤 My Profile</a>
+          <a href="#" class="sidebar-link" onclick="logout();return false;">🚪 Logout</a>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="page-header">
+        <h1>Welcome back, <span id="welcomeName">User</span> 👋</h1>
+        <p>Here's an overview of your account and recent activity.</p>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card">
+          <div class="stat-card-icon icon-blue">📋</div>
+          <div class="stat-card-info">
+            <div class="stat-card-value" id="totalBookings">—</div>
+            <div class="stat-card-label">Total Bookings</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon icon-green">✅</div>
+          <div class="stat-card-info">
+            <div class="stat-card-value" id="activeBookings">—</div>
+            <div class="stat-card-label">Active Bookings</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon icon-orange">💰</div>
+          <div class="stat-card-info">
+            <div class="stat-card-value" id="totalSpent">—</div>
+            <div class="stat-card-label">Total Spent</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon icon-red">❌</div>
+          <div class="stat-card-info">
+            <div class="stat-card-value" id="cancelledBookings">—</div>
+            <div class="stat-card-label">Cancelled</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile Section -->
+      <div id="profileSection" class="card mb-3">
+        <div class="card-header d-flex justify-between align-center">
+          <h3>My Profile</h3>
+          <button class="btn btn-primary btn-sm" onclick="toggleEdit(true)">Edit Profile</button>
+        </div>
+        <div class="card-body" id="profileView">
+          <div class="loading-center"><div class="spinner"></div></div>
+        </div>
+        <div class="card-body hidden" id="profileEdit">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="editName" class="form-control">
+            </div>
+            <div class="form-group">
+              <label>Phone</label>
+              <input type="text" id="editPhone" class="form-control">
+            </div>
+          </div>
+          <div class="d-flex gap-1 mt-2">
+            <button class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+            <button class="btn btn-secondary" onclick="toggleEdit(false)">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Change Password -->
+      <div class="card mb-3">
+        <div class="card-header"><h3>Change Password</h3></div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Current Password</label>
+              <input type="password" id="oldPass" class="form-control" placeholder="••••••••">
+            </div>
+            <div class="form-group">
+              <label>New Password</label>
+              <input type="password" id="newPass" class="form-control" placeholder="••••••••">
+            </div>
+          </div>
+          <button class="btn btn-warning" onclick="changePassword()">Update Password</button>
+        </div>
+      </div>
+
+      <!-- Recent Bookings -->
+      <div class="card">
+        <div class="card-header d-flex justify-between align-center">
+          <h3>Recent Bookings</h3>
+          <a href="/pages/history.html" class="btn btn-secondary btn-sm">View All</a>
+        </div>
+        <div class="card-body">
+          <div class="table-wrap">
+            <table id="recentTable">
+              <thead>
+                <tr>
+                  <th>Booking ID</th>
+                  <th>Vehicle</th>
+                  <th>Pickup Date</th>
+                  <th>Return Date</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="recentBody">
+                <tr><td colspan="6" class="text-center text-muted">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="/js/script.js"></script>
+  <script>
+    let currentUser = null;
+
+    async function init() {
+      currentUser = await requireAuth();
+      if (!currentUser) return;
+      document.getElementById('welcomeName').textContent = currentUser.full_name.split(' ')[0];
+      document.getElementById('navUserName').textContent = currentUser.full_name;
+      renderProfile(currentUser);
+      loadBookings();
+    }
+
+    function renderProfile(user) {
+      document.getElementById('profileView').innerHTML = `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div><div class="text-muted" style="font-size:.82rem;">Full Name</div><strong>${user.full_name}</strong></div>
+          <div><div class="text-muted" style="font-size:.82rem;">Email</div><strong>${user.email}</strong></div>
+          <div><div class="text-muted" style="font-size:.82rem;">Phone</div><strong>${user.phone || 'Not set'}</strong></div>
+          <div><div class="text-muted" style="font-size:.82rem;">Role</div><strong style="text-transform:capitalize;">${user.role}</strong></div>
+        </div>
+      `;
+      document.getElementById('editName').value = user.full_name;
+      document.getElementById('editPhone').value = user.phone || '';
+    }
+
+    function toggleEdit(show) {
+      document.getElementById('profileView').classList.toggle('hidden', show);
+      document.getElementById('profileEdit').classList.toggle('hidden', !show);
+    }
+
+    async function saveProfile() {
+      const full_name = document.getElementById('editName').value.trim();
+      const phone = document.getElementById('editPhone').value.trim();
+      if (!full_name) return showToast('Name is required.', 'error');
+      try {
+        await apiFetch('/auth/profile', { method: 'PUT', body: JSON.stringify({ full_name, phone }) });
+        currentUser.full_name = full_name; currentUser.phone = phone;
+        renderProfile(currentUser);
+        toggleEdit(false);
+        showToast('Profile updated!', 'success');
+      } catch (e) { showToast(e.message, 'error'); }
+    }
+
+    async function changePassword() {
+      const old_password = document.getElementById('oldPass').value;
+      const new_password = document.getElementById('newPass').value;
+      if (!old_password || !new_password) return showToast('Both password fields are required.', 'error');
+      if (new_password.length < 6) return showToast('New password must be at least 6 characters.', 'error');
+      try {
+        await apiFetch('/auth/change-password', { method: 'PUT', body: JSON.stringify({ old_password, new_password }) });
+        document.getElementById('oldPass').value = '';
+        document.getElementById('newPass').value = '';
+        showToast('Password changed successfully!', 'success');
+      } catch (e) { showToast(e.message, 'error'); }
+    }
+
+    async function loadBookings() {
+      try {
+        const data = await apiFetch('/bookings/my');
+        const bookings = data.bookings || [];
+
+        const total = bookings.length;
+        const active = bookings.filter(b => ['pending','confirmed'].includes(b.booking_status)).length;
+        const cancelled = bookings.filter(b => b.booking_status === 'cancelled').length;
+        const spent = bookings.filter(b => b.booking_status !== 'cancelled').reduce((s, b) => s + b.total_amount, 0);
+
+        document.getElementById('totalBookings').textContent = total;
+        document.getElementById('activeBookings').textContent = active;
+        document.getElementById('cancelledBookings').textContent = cancelled;
+        document.getElementById('totalSpent').textContent = formatCurrency(spent);
+
+        const tbody = document.getElementById('recentBody');
+        const recent = bookings.slice(0, 5);
+        if (!recent.length) {
+          tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted">No bookings yet. <a href="/pages/vehicles.html" style="color:var(--accent)">Book a vehicle!</a></td></tr>`;
+          return;
+        }
+        tbody.innerHTML = recent.map(b => `
+          <tr>
+            <td>#${b.id}</td>
+            <td>${b.vehicle_name}</td>
+            <td>${formatDate(b.pickup_date)}</td>
+            <td>${formatDate(b.return_date)}</td>
+            <td>${formatCurrency(b.total_amount)}</td>
+            <td>${statusBadge(b.booking_status)}</td>
+          </tr>
+        `).join('');
+      } catch (e) {
+        document.getElementById('recentBody').innerHTML = '<tr><td colspan="6" class="text-center text-muted">Failed to load bookings.</td></tr>';
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

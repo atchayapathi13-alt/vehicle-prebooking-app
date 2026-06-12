@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Bookings — VehicleHub</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/pages/index.html" class="nav-brand">Vehicle<span>Hub</span></a>
+    <div class="nav-links">
+      <a href="/pages/dashboard.html">Dashboard</a>
+      <a href="/pages/vehicles.html">Browse Vehicles</a>
+      <a href="#" class="nav-btn btn" onclick="logout();return false;">Logout</a>
+    </div>
+  </nav>
+
+  <div style="padding:6rem 2rem 4rem;">
+    <div class="container">
+      <div class="page-header">
+        <h1>My Bookings</h1>
+        <p>Track all your vehicle bookings and manage them here.</p>
+      </div>
+
+      <!-- Filter -->
+      <div class="filter-tabs mb-3" id="statusFilter">
+        <button class="filter-tab active" data-status="all">All</button>
+        <button class="filter-tab" data-status="confirmed">Confirmed</button>
+        <button class="filter-tab" data-status="pending">Pending</button>
+        <button class="filter-tab" data-status="completed">Completed</button>
+        <button class="filter-tab" data-status="cancelled">Cancelled</button>
+      </div>
+
+      <div id="bookingsList">
+        <div class="loading-center"><div class="spinner"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cancel Confirm Modal -->
+  <div class="modal-overlay" id="cancelModal">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-header">
+        <h3>Cancel Booking</h3>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <p style="color:var(--text-muted);margin-bottom:1.5rem;">Are you sure you want to cancel this booking? This action cannot be undone.</p>
+      <div class="d-flex gap-2">
+        <button class="btn btn-danger btn-full" onclick="confirmCancel()">Yes, Cancel Booking</button>
+        <button class="btn btn-secondary btn-full" onclick="closeModal()">Keep Booking</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/script.js"></script>
+  <script>
+    let allBookings = [];
+    let cancelBookingId = null;
+    let activeStatus = 'all';
+
+    async function init() {
+      await requireAuth();
+      loadBookings();
+    }
+
+    async function loadBookings() {
+      const container = document.getElementById('bookingsList');
+      container.innerHTML = '<div class="loading-center"><div class="spinner"></div></div>';
+      try {
+        const data = await apiFetch('/bookings/my');
+        allBookings = data.bookings || [];
+        renderBookings();
+      } catch (e) {
+        container.innerHTML = '<p class="text-center text-muted">Failed to load bookings.</p>';
+      }
+    }
+
+    function renderBookings() {
+      const container = document.getElementById('bookingsList');
+      let filtered = activeStatus === 'all' ? allBookings : allBookings.filter(b => b.booking_status === activeStatus);
+
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <h3>No bookings found</h3>
+            <p>You have no ${activeStatus !== 'all' ? activeStatus + ' ' : ''}bookings yet.</p>
+            <a href="/pages/vehicles.html" class="btn btn-primary mt-2">Book a Vehicle</a>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(b => {
+        const canCancel = ['pending','confirmed'].includes(b.booking_status);
+        const days = daysBetween(b.pickup_date, b.return_date);
+        return `
+          <div class="card mb-2">
+            <div style="display:grid;grid-template-columns:auto 1fr auto;gap:1.5rem;padding:1.5rem;align-items:center;">
+              <img src="${b.image_url || 'https://via.placeholder.com/100x70?text=Vehicle'}"
+                   alt="${b.vehicle_name}"
+                   style="width:120px;height:80px;object-fit:cover;border-radius:var(--radius);"
+                   onerror="this.src='https://via.placeholder.com/100x70?text=Vehicle'">
+              <div>
+                <div style="font-size:.75rem;color:var(--text-muted);margin-bottom:.2rem;">Booking #${b.id}</div>
+                <h3 style="font-size:1.1rem;margin-bottom:.4rem;">${b.vehicle_name}</h3>
+                <div style="display:flex;gap:1.5rem;flex-wrap:wrap;font-size:.85rem;color:var(--text-muted);">
+                  <span>📅 ${formatDate(b.pickup_date)} → ${formatDate(b.return_date)}</span>
+                  <span>⏱ ${days} day${days !== 1 ? 's' : ''}</span>
+                  <span>📍 ${b.pickup_location}</span>
+                </div>
+                <div class="mt-1">${statusBadge(b.booking_status)}</div>
+              </div>
+              <div style="text-align:right;">
+                <div class="vehicle-price" style="font-size:1.3rem;">${formatCurrency(b.total_amount)}</div>
+                <div style="font-size:.75rem;color:var(--text-muted);margin-bottom:.75rem;">Total Amount</div>
+                ${canCancel ? `<button class="btn btn-danger btn-sm" onclick="openCancel(${b.id})">Cancel</button>` : ''}
+                ${b.booking_status === 'confirmed' ? `<a href="/pages/feedback.html?booking=${b.id}&vehicle=${b.vehicle_id}" class="btn btn-outline btn-sm" style="margin-left:.5rem;">Rate</a>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Filter tabs
+    document.querySelectorAll('.filter-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeStatus = btn.dataset.status;
+        renderBookings();
+      });
+    });
+
+    function openCancel(id) {
+      cancelBookingId = id;
+      document.getElementById('cancelModal').classList.add('active');
+    }
+    function closeModal() {
+      document.getElementById('cancelModal').classList.remove('active');
+      cancelBookingId = null;
+    }
+
+    async function confirmCancel() {
+      if (!cancelBookingId) return;
+      try {
+        await apiFetch(`/bookings/${cancelBookingId}/cancel`, { method: 'PUT' });
+        showToast('Booking cancelled successfully.', 'success');
+        closeModal();
+        loadBookings();
+      } catch (e) {
+        showToast(e.message, 'error');
+        closeModal();
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

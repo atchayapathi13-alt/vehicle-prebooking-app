@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register — VehicleHub</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/pages/index.html" class="nav-brand">Vehicle<span>Hub</span></a>
+    <div class="nav-links">
+      <a href="/pages/index.html">Home</a>
+      <a href="/pages/vehicles.html">Vehicles</a>
+      <a href="/pages/login.html" class="nav-btn btn">Login</a>
+    </div>
+  </nav>
+
+  <div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <h2>Create Account 🚗</h2>
+        <p>Join VehicleHub and start your journey</p>
+      </div>
+
+      <form id="registerForm">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="full_name" class="form-control" placeholder="Your full name" required>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="email" class="form-control" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" id="phone" class="form-control" placeholder="+91 9XXXXXXXXX"
+            pattern="[0-9]{10}" title="Enter 10-digit phone number">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="password" class="form-control" placeholder="Min. 6 characters" required minlength="6">
+        </div>
+        <div class="form-group">
+          <label>Confirm Password</label>
+          <input type="password" id="confirm_password" class="form-control" placeholder="Repeat your password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="regBtn">Create Account</button>
+      </form>
+
+      <div class="auth-footer">
+        Already have an account? <a href="/pages/login.html">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/script.js"></script>
+  <script>
+    getMe().then(user => {
+      if (user) window.location.href = '/pages/dashboard.html';
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('regBtn');
+
+      const full_name = document.getElementById('full_name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const password = document.getElementById('password').value;
+      const confirm = document.getElementById('confirm_password').value;
+
+      if (!full_name || full_name.length < 2) return showToast('Please enter your full name.', 'error');
+      if (password !== confirm) return showToast('Passwords do not match.', 'error');
+      if (password.length < 6) return showToast('Password must be at least 6 characters.', 'error');
+
+      btn.textContent = 'Creating account...'; btn.disabled = true;
+      try {
+        await apiFetch('/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({ full_name, email, phone, password })
+        });
+        showToast('Account created! Redirecting to login...', 'success');
+        setTimeout(() => window.location.href = '/pages/login.html', 1200);
+      } catch (err) {
+        showToast(err.message, 'error');
+        btn.textContent = 'Create Account'; btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

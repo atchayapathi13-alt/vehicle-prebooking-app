@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VehicleHub — Premium Vehicle Prebooking</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="/pages/index.html" class="nav-brand">Vehicle<span>Hub</span></a>
+    <div class="nav-links" id="navLinks">
+      <a href="/pages/index.html" class="active">Home</a>
+      <a href="/pages/vehicles.html">Vehicles</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <div class="nav-user-area" style="display:flex;gap:0.5rem;align-items:center;">
+        <a href="/pages/login.html">Login</a>
+        <a href="/pages/register.html" class="nav-btn btn">Get Started</a>
+      </div>
+    </div>
+    <div class="hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="hero-content">
+      <div class="hero-tag">🚀 Trusted by 5,000+ Customers</div>
+      <h1>Book Your Dream<br><span>Vehicle</span> in Minutes</h1>
+      <p>From city sedans to rugged SUVs and adventure bikes — discover, prebook, and ride. Seamless online vehicle prebooking with flexible dates and transparent pricing.</p>
+      <div class="hero-btns">
+        <a href="/pages/vehicles.html" class="btn btn-primary btn-lg">Explore Vehicles</a>
+        <a href="/pages/register.html" class="btn btn-outline btn-lg">Join Free</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <div class="stat-num">50+</div>
+          <div class="stat-label">Premium Vehicles</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">5K+</div>
+          <div class="stat-label">Happy Customers</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">15+</div>
+          <div class="stat-label">Cities Covered</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">4.8★</div>
+          <div class="stat-label">Average Rating</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">🚗</div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section" style="background: var(--surface);">
+    <div class="container section-center">
+      <div class="section-tag">Simple Process</div>
+      <h2 class="section-title">How It Works</h2>
+      <p class="section-subtitle">Get on the road in three easy steps.</p>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🔍</div>
+          <h3>Browse Vehicles</h3>
+          <p>Filter by type, fuel, or seating capacity. Find the perfect match for your journey.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📅</div>
+          <h3>Select Dates</h3>
+          <p>Choose your pickup and return dates. We'll instantly check availability and calculate your cost.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">✅</div>
+          <h3>Confirm & Go</h3>
+          <p>Confirm your preboooking online and collect your vehicle on the scheduled date. It's that simple.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⭐</div>
+          <h3>Share Feedback</h3>
+          <p>After your trip, rate your experience to help others make better choices.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED VEHICLES -->
+  <section class="section" id="vehicles">
+    <div class="container section-center">
+      <div class="section-tag">Fleet Showcase</div>
+      <h2 class="section-title">Our Featured Vehicles</h2>
+      <p class="section-subtitle">A curated selection from our premium fleet — something for every occasion.</p>
+      <div class="vehicles-grid" id="featuredVehicles">
+        <div class="loading-center"><div class="spinner"></div></div>
+      </div>
+      <div class="mt-4">
+        <a href="/pages/vehicles.html" class="btn btn-outline btn-lg">View All Vehicles →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY CHOOSE US -->
+  <section class="section" style="background: var(--surface);">
+    <div class="container">
+      <div class="section-center mb-3">
+        <div class="section-tag">Why VehicleHub</div>
+        <h2 class="section-title">Built for Your Journey</h2>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🔒</div>
+          <h3>Secure Booking</h3>
+          <p>Your data is always safe. All transactions are processed through a fully secured system.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">💰</div>
+          <h3>Best Price Guarantee</h3>
+          <p>Transparent pricing with no hidden charges. Pay exactly what you see during booking.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📞</div>
+          <h3>24/7 Support</h3>
+          <p>Our support team is available around the clock to assist you with any concerns.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🚗</div>
+          <h3>Wide Fleet</h3>
+          <p>Bikes, scooters, sedans, SUVs, vans and luxury cars — we have a vehicle for every need.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📱</div>
+          <h3>Easy Cancellation</h3>
+          <p>Plans change. Cancel your booking anytime before the pickup date with zero hassle.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <h3>Instant Confirmation</h3>
+          <p>No waiting. Get instant confirmation of your vehicle prebooking the moment you submit.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="section" id="about">
+    <div class="container">
+      <div class="about-grid">
+        <div>
+          <div class="section-tag">Our Story</div>
+          <h2 class="section-title">About VehicleHub</h2>
+          <p style="color:var(--text-muted);margin-bottom:1.2rem;">
+            VehicleHub was founded with a simple mission: to make vehicle rental effortless, transparent, and accessible for everyone. Whether you need a quick city commute, a family road trip, or a mountain adventure, we connect you with the right vehicle at the right price.
+          </p>
+          <p style="color:var(--text-muted);margin-bottom:2rem;">
+            Our platform is built on trust, reliability, and customer satisfaction. Every vehicle on our platform is verified, well-maintained, and available at competitive rates. We believe in making every journey memorable.
+          </p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+            <div class="stat-card" style="flex-direction:column;text-align:center;padding:1.2rem;">
+              <div class="stat-num" style="font-size:2rem;">2019</div>
+              <div class="stat-label">Year Founded</div>
+            </div>
+            <div class="stat-card" style="flex-direction:column;text-align:center;padding:1.2rem;">
+              <div class="stat-num" style="font-size:2rem;">15+</div>
+              <div class="stat-label">Cities Served</div>
+            </div>
+          </div>
+        </div>
+        <div class="about-img-wrap">🚀</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="section" style="background:var(--surface);" id="contact">
+    <div class="container">
+      <div class="section-center mb-3">
+        <div class="section-tag">Get In Touch</div>
+        <h2 class="section-title">Contact Us</h2>
+        <p class="section-subtitle">Have a question or need help with your booking? We're here for you.</p>
+      </div>
+      <div class="contact-grid">
+        <div class="contact-info">
+          <h3>Reach Us Directly</h3>
+          <div class="contact-item">
+            <div class="contact-icon">📍</div>
+            <div>
+              <strong>Address</strong>
+              <p>VehicleHub Solutions Pvt. Ltd.<br>12, Anna Salai, Chennai – 600002<br>Tamil Nadu, India</p>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">📞</div>
+            <div>
+              <strong>Phone</strong>
+              <p>+91 98765 43210<br>Mon–Sat, 9am to 6pm</p>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">✉️</div>
+            <div>
+              <strong>Email</strong>
+              <p>support@vehiclehub.com<br>bookings@vehiclehub.com</p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-body">
+              <h3 style="margin-bottom:1.5rem;">Send a Message</h3>
+              <div class="form-group">
+                <label>Your Name</label>
+                <input type="text" class="form-control" placeholder="John Doe">
+              </div>
+              <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" class="form-control" placeholder="you@example.com">
+              </div>
+              <div class="form-group">
+                <label>Message</label>
+                <textarea class="form-control" rows="4" placeholder="How can we help you?"></textarea>
+              </div>
+              <button class="btn btn-primary btn-full" onclick="showToast('Your message has been sent. We will get back to you soon!','success')">Send Message</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="nav-brand" style="font-size:1.4rem;">Vehicle<span>Hub</span></div>
+          <p>Your trusted partner for hassle-free vehicle prebooking. Comfortable, affordable, and always reliable.</p>
+        </div>
+        <div class="footer-links">
+          <h4>Quick Links</h4>
+          <a href="/pages/index.html">Home</a>
+          <a href="/pages/vehicles.html">Vehicles</a>
+          <a href="/pages/login.html">Login</a>
+          <a href="/pages/register.html">Register</a>
+        </div>
+        <div class="footer-links">
+          <h4>Services</h4>
+          <a href="#">City Rides</a>
+          <a href="#">Outstation</a>
+          <a href="#">Airport Transfers</a>
+          <a href="#">Corporate Rental</a>
+        </div>
+        <div class="footer-links">
+          <h4>Support</h4>
+          <a href="#contact">Contact Us</a>
+          <a href="#">FAQs</a>
+          <a href="#">Terms of Service</a>
+          <a href="#">Privacy Policy</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2024 VehicleHub. All rights reserved.</span>
+        <span>Made with ❤️ for seamless journeys.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/script.js"></script>
+  <script>
+    // Load featured vehicles
+    async function loadFeatured() {
+      const container = document.getElementById('featuredVehicles');
+      try {
+        const data = await apiFetch('/vehicles?limit=6');
+        const vehicles = data.vehicles.slice(0, 6);
+        if (!vehicles.length) { container.innerHTML = '<p class="text-muted text-center">No vehicles available.</p>'; return; }
+        container.innerHTML = vehicles.map(buildVehicleCard).join('');
+      } catch (e) {
+        container.innerHTML = '<p class="text-muted text-center">Could not load vehicles. Make sure the server is running.</p>';
+      }
+    }
+    loadFeatured();
+  </script>
+</body>
+</html>

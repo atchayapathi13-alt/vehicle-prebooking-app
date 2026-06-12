@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feedback — VehicleHub</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/pages/index.html" class="nav-brand">Vehicle<span>Hub</span></a>
+    <div class="nav-links">
+      <a href="/pages/dashboard.html">Dashboard</a>
+      <a href="/pages/history.html">My Bookings</a>
+      <a href="#" class="nav-btn btn" onclick="logout();return false;">Logout</a>
+    </div>
+  </nav>
+
+  <div style="padding:6rem 2rem 4rem;">
+    <div class="container" style="max-width:800px;">
+      <div class="page-header">
+        <h1>Rate Your Experience ⭐</h1>
+        <p>Your feedback helps us improve and helps other customers make better decisions.</p>
+      </div>
+
+      <!-- Eligible Bookings -->
+      <div class="card mb-3">
+        <div class="card-header"><h3>Select a Booking to Review</h3></div>
+        <div class="card-body" id="eligibleList">
+          <div class="loading-center"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+      <!-- Feedback Form -->
+      <div class="card mb-3 hidden" id="feedbackFormCard">
+        <div class="card-header">
+          <h3>Write Your Review</h3>
+          <p class="text-muted" id="reviewingFor" style="font-size:.9rem;margin-top:.25rem;"></p>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label>Your Rating *</label>
+            <div class="star-rating" id="starRating">
+              <span class="star" data-value="1">★</span>
+              <span class="star" data-value="2">★</span>
+              <span class="star" data-value="3">★</span>
+              <span class="star" data-value="4">★</span>
+              <span class="star" data-value="5">★</span>
+            </div>
+            <small class="text-muted" id="ratingLabel">Click to rate</small>
+          </div>
+          <div class="form-group">
+            <label>Your Comments</label>
+            <textarea id="feedbackComments" class="form-control" rows="4"
+              placeholder="Share your experience — Was the vehicle clean? Was the process smooth? Would you recommend it?"></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="submitFeedback()" id="submitBtn">Submit Feedback</button>
+          <button class="btn btn-secondary" style="margin-left:.5rem;" onclick="cancelFeedback()">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Past Feedback -->
+      <div class="card">
+        <div class="card-header"><h3>Your Past Reviews</h3></div>
+        <div class="card-body" id="pastFeedback">
+          <div class="loading-center"><div class="spinner"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/script.js"></script>
+  <script>
+    let selectedRating = 0;
+    let selectedBookingId = null;
+    let selectedVehicleId = null;
+
+    async function init() {
+      await requireAuth();
+
+      // Pre-select from URL params
+      const params = new URLSearchParams(window.location.search);
+      const preBooking = params.get('booking');
+      const preVehicle = params.get('vehicle');
+
+      await loadEligibleBookings(preBooking, preVehicle);
+      await loadPastFeedback();
+    }
+
+    async function loadEligibleBookings(preBooking, preVehicle) {
+      const container = document.getElementById('eligibleList');
+      try {
+        const data = await apiFetch('/feedback/eligible-bookings');
+        const bookings = data.bookings || [];
+
+        if (!bookings.length) {
+          container.innerHTML = `
+            <div class="empty-state" style="padding:2rem;">
+              <div class="empty-icon">📭</div>
+              <h3>No Bookings to Review</h3>
+              <p>Complete a booking first to leave feedback.</p>
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = bookings.map(b => `
+          <div class="d-flex align-center justify-between" style="padding:.75rem;border-bottom:1px solid var(--border);gap:1rem;flex-wrap:wrap;">
+            <div class="d-flex align-center gap-2">
+              <img src="${b.image_url}" alt="${b.vehicle_name}"
+                   style="width:60px;height:42px;object-fit:cover;border-radius:8px;"
+                   onerror="this.src='https://via.placeholder.com/60x42?text=V'">
+              <div>
+                <div style="font-weight:600;">${b.vehicle_name}</div>
+                <div style="font-size:.8rem;color:var(--text-muted);">${formatDate(b.pickup_date)} → ${formatDate(b.return_date)}</div>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="selectBooking(${b.booking_id}, ${b.vehicle_id}, '${b.vehicle_name}')">
+              Write Review
+            </button>
+          </div>
+        `).join('');
+
+        // Auto-select if URL param provided
+        if (preBooking && preVehicle) {
+          const found = bookings.find(b => b.booking_id == preBooking);
+          if (found) selectBooking(found.booking_id, found.vehicle_id, found.vehicle_name);
+        }
+      } catch (e) {
+        container.innerHTML = '<p class="text-muted text-center">Failed to load bookings.</p>';
+      }
+    }
+
+    function selectBooking(bookingId, vehicleId, vehicleName) {
+      selectedBookingId = bookingId;
+      selectedVehicleId = vehicleId;
+      selectedRating = 0;
+      document.getElementById('reviewingFor').textContent = `Reviewing: ${vehicleName} (Booking #${bookingId})`;
+      document.getElementById('feedbackFormCard').classList.remove('hidden');
+      document.getElementById('feedbackComments').value = '';
+      resetStars();
+      document.getElementById('feedbackFormCard').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function cancelFeedback() {
+      selectedBookingId = null;
+      selectedVehicleId = null;
+      selectedRating = 0;
+      document.getElementById('feedbackFormCard').classList.add('hidden');
+    }
+
+    // Star Rating
+    const stars = document.querySelectorAll('.star-rating .star');
+    const ratingLabels = ['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent'];
+
+    stars.forEach(star => {
+      star.addEventListener('click', () => {
+        selectedRating = parseInt(star.dataset.value);
+        highlightStars(selectedRating);
+        document.getElementById('ratingLabel').textContent = `${selectedRating}/5 — ${ratingLabels[selectedRating]}`;
+      });
+      star.addEventListener('mouseover', () => highlightStars(parseInt(star.dataset.value)));
+      star.addEventListener('mouseout', () => highlightStars(selectedRating));
+    });
+
+    function highlightStars(val) {
+      stars.forEach(s => s.classList.toggle('active', parseInt(s.dataset.value) <= val));
+    }
+    function resetStars() {
+      stars.forEach(s => s.classList.remove('active'));
+      document.getElementById('ratingLabel').textContent = 'Click to rate';
+    }
+
+    async function submitFeedback() {
+      if (!selectedVehicleId) return showToast('Please select a booking to review.', 'error');
+      if (!selectedRating) return showToast('Please select a rating.', 'error');
+
+      const comments = document.getElementById('feedbackComments').value.trim();
+      const btn = document.getElementById('submitBtn');
+      btn.textContent = 'Submitting...'; btn.disabled = true;
+
+      try {
+        await apiFetch('/feedback', {
+          method: 'POST',
+          body: JSON.stringify({
+            vehicle_id: selectedVehicleId,
+            booking_id: selectedBookingId,
+            rating: selectedRating,
+            comments
+          })
+        });
+        showToast('Thank you for your feedback!', 'success');
+        cancelFeedback();
+        await loadEligibleBookings(null, null);
+        await loadPastFeedback();
+      } catch (e) {
+        showToast(e.message, 'error');
+      } finally {
+        btn.textContent = 'Submit Feedback'; btn.disabled = false;
+      }
+    }
+
+    async function loadPastFeedback() {
+      const container = document.getElementById('pastFeedback');
+      try {
+        const data = await apiFetch('/feedback/my');
+        const feedbacks = data.feedback || [];
+
+        if (!feedbacks.length) {
+          container.innerHTML = '<p class="text-muted text-center">You have not submitted any reviews yet.</p>';
+          return;
+        }
+
+        container.innerHTML = feedbacks.map(f => `
+          <div style="padding:1rem;border-bottom:1px solid var(--border);display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap;">
+            <img src="${f.image_url}" alt="${f.vehicle_name}"
+                 style="width:72px;height:52px;object-fit:cover;border-radius:8px;flex-shrink:0;"
+                 onerror="this.src='https://via.placeholder.com/72x52?text=V'">
+            <div style="flex:1;">
+              <div style="font-weight:600;margin-bottom:.2rem;">${f.vehicle_name}</div>
+              <div>${renderStars(f.rating)} <small class="text-muted">${ratingLabels[f.rating]}</small></div>
+              ${f.comments ? `<p style="font-size:.88rem;color:var(--text-muted);margin-top:.4rem;">"${f.comments}"</p>` : ''}
+              <div style="font-size:.75rem;color:var(--text-muted);margin-top:.4rem;">${formatDate(f.created_at)}</div>
+            </div>
+          </div>
+        `).join('');
+      } catch (e) {
+        container.innerHTML = '<p class="text-muted text-center">Failed to load reviews.</p>';
+      }
+    }
+
+    const ratingLabels = ['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent'];
+    init();
+  </script>
+</body>
+</html>
